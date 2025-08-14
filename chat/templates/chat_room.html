@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}
+  Chat Room: {{ chat_room.name }}
+{% endblock %}
+
+{% block content %}
+  <div class="chat-container">
+    <h2>
+      Chat with{% for participant in chat_room.participants.all %}
+        {% if participant != user %}
+          <a href="{% url 'accounts:profile' participant.username %}">{{ participant.username }}</a>
+        {% endif %}
+      {% endfor %}
+    </h2>
+
+    <div id="chat-log" style="height: 400px; overflow-y: scroll; border: 1px solid #ccc; padding: 10px; margin-bottom: 10px;">
+      {% for message in messages %}
+        <div style="margin-bottom: 10px; {% if message.author == user %}text-align: right;{% endif %}">
+          <div style="display: inline-block; padding: 8px 12px; border-radius: 15px; {% if message.author == user %}
+              
+              
+              background-color: #007bff; color: white;
+
+
+            {% else %}
+              
+              
+              background-color: #e9ecef;
+
+
+            {% endif %}">
+            <strong>{{ message.author.username }}:</strong> {{ message.content }}
+          </div>
+          <small style="color: #888; font-size: 0.8em; display: block; margin-top: 2px;">{{ message.timestamp|date:'P' }}</small>
+        </div>
+      {% endfor %}
+    </div>
+
+    <textarea id="chat-message-input" rows="3" style="width: 100%;"></textarea>
+
+    <input id="chat-message-submit" type="button" value="Send" style="width: 100%; padding: 10px;" />
+  </div>
+
+  <script>
+    // This wrapper ensures the script runs only after the page is fully loaded.
+    document.addEventListener('DOMContentLoaded', function () {
+      const roomName = JSON.parse('"{{ chat_room.name|escapejs }}"')
+      const currentUser = JSON.parse('"{{ user.username|escapejs }}"')
+      const chatLog = document.querySelector('#chat-log')
+      const messageInput = document.querySelector('#chat-message-input')
+      const messageSubmit = document.querySelector('#chat-message-submit')
+    
+      const chatSocket = new WebSocket('ws://' + window.location.host + '/ws/chat/' + roomName + '/')
+    
+      chatSocket.onmessage = function (e) {
+        const data = JSON.parse(e.data)
+        const messageDiv = document.createElement('div')
+        messageDiv.style.marginBottom = '10px'
+        if (data.author === currentUser) {
+          messageDiv.style.textAlign = 'right'
+          messageDiv.innerHTML = `<div style="display: inline-block; padding: 8px 12px; border-radius: 15px; background-color: #007bff; color: white;"><strong>${data.author}:</strong> ${data.message}</div><small style="color: #888; font-size: 0.8em; display: block; margin-top: 2px;">${data.timestamp}</small>`
+        } else {
+          messageDiv.innerHTML = `<div style="display: inline-block; padding: 8px 12px; border-radius: 15px; background-color: #e9ecef;"><strong>${data.author}:</strong> ${data.message}</div><small style="color: #888; font-size: 0.8em; display: block; margin-top: 2px;">${data.timestamp}</small>`
+        }
+        chatLog.appendChild(messageDiv)
+        chatLog.scrollTop = chatLog.scrollHeight
+      }
+    
+      chatSocket.onclose = function (e) {
+        console.error('Chat socket closed unexpectedly')
+      }
+    
+      messageSubmit.onclick = function (e) {
+        const message = messageInput.value
+        if (message.trim() !== '') {
+          chatSocket.send(JSON.stringify({ message: message }))
+          messageInput.value = ''
+        }
+      }
+    
+      messageInput.onkeyup = function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          messageSubmit.click()
+        }
+      }
+    
+      chatLog.scrollTop = chatLog.scrollHeight
+    })
+  </script>
+{% endblock %}

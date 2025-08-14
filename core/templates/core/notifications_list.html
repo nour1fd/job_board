@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Your Notifications{% endblock %}
+
+{% block content %}
+    <h2>Your Notifications</h2>
+    
+    {% if notifications %}
+        <ul style="list-style: none; padding: 0;">
+            {% for notification in notifications %}
+                <li style="padding: 10px; margin-bottom: 5px; border: 1px solid #ddd; border-radius: 4px;">
+                    <a href="{{ notification.link | default:'#' }}">{{ notification.message }}</a>
+                      
+
+                    <small style="color: #888;">{{ notification.created_at|timesince }} ago</small>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>You have no notifications.</p>
+    {% endif %}
+{% endblock %}

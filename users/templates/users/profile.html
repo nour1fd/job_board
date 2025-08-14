@@ -1,0 +1,335 @@
+{% extends 'base.html' %}
+{% comment %} {% extends 'base.html' %}
+
+{% block title %}
+  {{ user.username }}'s Profile
+{% endblock %}
+
+{% block content %}
+  <h2>My Profile</h2>
+  <header>
+    <h1>My Profile</h1>
+    <nav>
+      <a href="{% url 'social:user_search' %}">Search Friends</a>
+      <a href="{% url 'social:friend_requests' %}">Friend Requests</a>
+      <a href="{% url 'social:friends_list' %}">My Friends</a>
+    </nav>
+  </header>
+
+  <div class="profile-header" style="display: flex; align-items: center; gap: 20px; margin-bottom: 20px;">
+    {% if user.profile_picture %}
+      <img src="{{ user.profile_picture.url }}" alt="Profile Picture" style="width: 120px; height: 120px; object-fit: cover; border-radius: 50%; border: 2px solid #ccc;" />
+    {% else %}
+      <div style="width: 120px; height: 120px; background-color: #eee; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #aaa; font-size: 14px; border: 2px solid #ccc;">No Image</div>
+    {% endif %}
+
+    <div>
+      <p>
+        <strong>Title:</strong> {{ user.title|default:'(No title provided)' }}
+      </p>
+    </div>
+  </div>
+
+  <div class="profile-details">
+    <p>
+      <strong>Username:</strong> {{ user.username }}
+    </p>
+    <p>
+      <strong>Email:</strong> {{ user.email }}
+    </p>
+    <p>
+      <strong>Account Type:</strong> {{ user.get_role_display }}
+    </p>
+    <p>
+      <strong>Joined:</strong> {{ user.date_joined|date:'F j, Y' }}
+    </p>
+  </div>
+
+  <hr style="margin: 2rem 0;" />
+
+  {% if user.role == 'RECRUITER' %}
+    <h3>Recruiter Actions</h3>
+    <p>As a recruiter, you can manage your company and job postings.</p>
+    <ul>
+      <li>
+        <a href="#">View My Company Profile</a>
+      </li>
+      <li>
+        <a href="#">Post a New Job</a>
+      </li>
+      <li>
+        <a href="#">View Applications</a>
+      </li>
+    </ul>
+  {% elif user.role == 'JOB_SEEKER' %}
+    <h3>Job Seeker Actions</h3>
+    <p>As a job seeker, you can find jobs and manage your applications.</p>
+    <ul>
+      <li>
+        <a href="#">Search for Jobs</a>
+      </li>
+      <li>
+        <a href="#">View My Applications</a>
+      </li>
+      <li>
+        <a href="#">Upload a Resume</a>
+      </li>
+    </ul>
+  {% endif %}
+  <p>
+    <strong>Resume:</strong>
+    {% if user.resume %}
+      <a href="{{ user.resume.url }}" target="_blank">Download Resume</a>
+    {% else %}
+      No resume uploaded
+    {% endif %}
+  </p>
+
+  <a href="{% url 'accounts:edit_profile' %}" style="display: inline-block; margin-top: 1rem; text-decoration: none; background-color: #6c757d; color: white; padding: 10px 15px; border-radius: 4px;">Edit Profile</a>
+{% endblock %} {% endcomment %}
+
+<!-- accounts/templates/users/profile.html -->
+{% comment %} 
+ {% block title %}
+  {{ user.username }}'s Profile
+{% endblock %}
+
+{% block content %}
+  <div class="profile-container" style="max-width: 800px; margin: auto;">
+    <!-- Section 1: Profile Header -->
+    <div class="profile-header" style="margin-bottom: 20px;">
+      <h2>Profile: {{ user.username }}</h2>
+      <p>
+        <strong>Role:</strong> {{ user.get_role_display }}
+      </p>
+      <p>
+        <strong>Joined:</strong> {{ user.date_joined|date:'F j, Y' }}
+      </p>
+    </div>
+    <hr />
+
+    <!-- Section 2: Dynamic Action Buttons (CORRECTED LOGIC) -->
+    <div class="profile-actions" style="margin-bottom: 20px;">
+      <!-- Case 1: Viewing your OWN profile -->
+      {% if user == user %}
+        <h4>My Profile Actions</h4>
+        <a href="{% url 'accounts:edit_profile' %}" style="text-decoration: none; padding: 10px 15px; background-color: #007bff; color: white; border-radius: 4px;">Edit Profile</a>
+
+        <!-- Case 2: Viewing SOMEONE ELSE'S profile -->
+      {% else %}
+        <h4>Actions</h4>
+        {% if friendship_status == 'not_friends' %}
+          <form method="post" action="{% url 'social:send_friend_request' user.id %}">
+            {% csrf_token %}
+            <button type="submit">Add Friend</button>
+          </form>
+        {% elif friendship_status == 'friends' %}
+          <p>You are friends with {{ user.username }}.</p>
+          <form method="post" action="{% url 'social:unfriend' user.id %}">
+            {% csrf_token %}
+            <button type="submit" style="background-color: #dc3545; color: white;">Unfriend</button>
+          </form>
+        {% elif friendship_status == 'request_sent' %}
+          <p>You have sent a friend request to {{ user.username }}.</p>
+        {% elif friendship_status == 'request_received' %}
+          <p>{{ user.username }} has sent you a friend request.</p>
+          <a href="{% url 'social:friend_requests' %}">View your friend requests</a>
+        {% endif %}
+      {% endif %}
+    </div>
+    <hr />
+
+    <!-- Section 3: Friends List (WITH CLICKABLE LINKS) -->
+    <div class="profile-friends">
+      <h3>{{ user.username }}'s Friends ({{ friends.count }})</h3>
+      {% if friends %}
+        <ul style="list-style: none; padding: 0;">
+          {% for friend in friends %}
+            <li style="margin-bottom: 10px;">
+              <!-- This makes each friend's name a link to THEIR profile page -->
+              <a href="{% url 'accounts:profile' friend.username %}">{{ friend.username }}</a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>{{ user.username }} does not have any friends yet.</p>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}  {% endcomment %}
+
+{% comment %} {% block title %}
+  {{ profile_user.username }}'s Profile
+{% endblock %}
+
+{% block content %}
+  <div class="profile-container">
+    <!-- Section 1: Profile Header -->
+    <!-- Use `profile_user` to display the data of the person whose profile is being viewed -->
+    <div class="profile-header">
+      <h2>Profile: {{ profile_user.username }}</h2>
+      <p>
+        <strong>Role:</strong> {{ profile_user.get_role_display }}
+      </p>
+      <p>
+        <strong>Joined:</strong> {{ profile_user.date_joined|date:'F j, Y' }}
+      </p>
+    </div>
+    <hr />
+    <a href="{% url 'chat:start_chat' profile_user.id %}" style="display: inline-block; margin-bottom: 10px; text-decoration: none; padding: 8px 12px; background-color: #28a745; color: white; border-radius: 4px;">Start Chat</a>
+
+    <!-- Section 2: Dynamic Action Buttons -->
+    <div class="profile-actions">
+      <!-- This is the main logic: check if the logged-in user is the same as the profile owner -->
+      {% if user == profile_user %}
+        <!-- If it's YOUR profile, show the "Edit Profile" button -->
+        <h4>My Actions</h4>
+        <a href="{% url 'accounts:edit_profile' user.username %}" class="btn-edit">Edit Profile</a>
+      {% else %}
+        <!-- If it's SOMEONE ELSE'S profile, show the friendship buttons -->
+        <h4>Actions</h4>
+        {% if friendship_status == 'not_friends' %}
+          <form method="post" action="{% url 'social:send_friend_request' profile_user.id %}">
+            {% csrf_token %}
+            <button type="submit">Add Friend</button>
+          </form>
+        {% elif friendship_status == 'friends' %}
+          <p>You are friends with {{ profile_user.username }}.</p>
+          <form method="post" action="{% url 'social:unfriend' profile_user.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-danger">Unfriend</button>
+          </form>
+        {% elif friendship_status == 'request_sent' %}
+          <p>Friend request sent.</p>
+        {% elif friendship_status == 'request_received' %}
+          <p>{{ profile_user.username }} sent you a friend request.</p>
+          <a href="{% url 'social:friend_requests' %}">View Requests</a>
+        {% endif %}
+      {% endif %}
+    </div>
+    <hr />
+
+    <!-- Section 3: Friends List -->
+    <div class="profile-friends">
+      <h3>{{ profile_user.username }}'s Friends ({{ friends.count }})</h3>
+      {% if friends %}
+        <ul>
+          {% for friend in friends %}
+            <li>
+              <!-- Each friend's name is a link to THEIR profile page -->
+              <a href="{% url 'accounts:profile' friend.username %}">{{ friend.username }}</a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>{{ profile_user.username }} has no friends yet.</p>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %} 
+{% endcomment %}
+{% block title %}
+  {{ profile_user.username }}'s Profile
+{% endblock %}
+
+{% block content %}
+  <div class="profile-container">
+    <!-- Section 1: Profile Header -->
+    <!-- This correctly uses `profile_user` to show the details of the person whose profile is being viewed. -->
+    <div class="profile-header">
+      <h2>Profile: {{ profile_user.username }}</h2>
+      <p>
+        <strong>Role:</strong> {{ profile_user.get_role_display }}
+      </p>
+      <p>
+        <strong>Joined:</strong> {{ profile_user.date_joined|date:'F j, Y' }}
+      </p>
+      <!-- You can add back the profile picture and other details here, using profile_user -->
+      {% if profile_user.profile_picture %}
+        <img src="{{ profile_user.profile_picture.url }}" alt="Profile Picture" style="width: 120px; height: 120px; object-fit: cover; border-radius: 50%;" />
+      {% endif %}
+    </div>
+    <hr />
+
+    <!-- Section 2: Dynamic Action Buttons -->
+    <div class="profile-actions">
+      <!-- Case 1: Viewing YOUR OWN profile -->
+      {% if user == profile_user %}
+        <h4>My Actions</h4>
+        <!-- The "Edit Profile" button only appears here. It links to the edit page. -->
+        <a href="{% url 'accounts:edit_profile' request.user.username %}" class="btn-edit">Edit Profile</a>
+
+        <!-- Case 2: Viewing SOMEONE ELSE'S profile -->
+      {% else %}
+        <h4>Actions</h4>
+
+        <!-- Check friendship status to decide which buttons to show -->
+        {% if friendship_status == 'friends' %}
+          <p>You are friends with {{ profile_user.username }}.</p>
+          <!-- The "Start Chat" button ONLY appears if you are friends. -->
+          <a href="{% url 'chat:start_chat' profile_user.id %}" class="btn-chat">Start Chat</a>
+
+          <form method="post" action="{% url 'social:unfriend' profile_user.id %}" style="display: inline-block; margin-left: 10px;">
+            {% csrf_token %}
+            <button type="submit" class="btn-danger">Unfriend</button>
+          </form>
+        {% elif friendship_status == 'not_friends' %}
+          <form method="post" action="{% url 'social:send_friend_request' profile_user.id %}">
+            {% csrf_token %}
+            <button type="submit">Add Friend</button>
+          </form>
+        {% elif friendship_status == 'request_sent' %}
+          <p>Friend request sent.</p>
+        {% elif friendship_status == 'request_received' %}
+          <p>{{ profile_user.username }} sent you a friend request.</p>
+          <a href="{% url 'social:friend_requests' %}">View your friend requests</a>
+        {% endif %}
+      {% endif %}
+    </div>
+    <hr />
+
+    <!-- Section 3: Friends List -->
+    <div class="profile-friends">
+      <h3>{{ profile_user.username }}'s Friends ({{ friends.count }})</h3>
+      {% if friends %}
+        <ul>
+          {% for friend in friends %}
+            <li>
+              <!-- Each friend's name correctly links to their own profile page -->
+              <a href="{% url 'accounts:profile' friend.username %}">{{ friend.username }}</a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>{{ profile_user.username }} has no friends yet.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Optional but recommended styling for buttons -->
+  <style>
+    .btn-edit {
+      text-decoration: none;
+      padding: 10px 15px;
+      background-color: #007bff;
+      color: white;
+      border-radius: 4px;
+    }
+    .btn-chat {
+      display: inline-block;
+      text-decoration: none;
+      padding: 8px 12px;
+      background-color: #28a745;
+      color: white;
+      border-radius: 4px;
+    }
+    .btn-danger {
+      padding: 8px 12px;
+      background-color: #dc3545;
+      color: white;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+    }
+  </style>
+{% endblock %} 

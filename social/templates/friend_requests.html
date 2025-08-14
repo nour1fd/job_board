@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+        
+{% block content %}
+    <h2>Incoming Friend Requests</h2>
+    {% if requests %}
+        <ul>
+            {% for req in requests %}
+                <li>
+                    <strong>{{ req.from_user.username }}</strong> sent you a friend request.
+                    
+                    <form style="display:inline;" method="post" action="{% url 'social:accept_friend_request' req.id %}">
+                        {% csrf_token %}
+                        <button type="submit">Accept</button>
+                    </form>
+                    
+                    <form style="display:inline;" method="post" action="{% url 'social:reject_friend_request' req.id %}">
+                        {% csrf_token %}
+                        <button type="submit">Reject</button>
+                    </form>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>You have no pending friend requests.</p>
+    {% endif %}
+{% endblock %}

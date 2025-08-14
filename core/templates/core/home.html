@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}
+  Home - Job Board
+{% endblock %}
+
+{% block content %}
+  <h2>Welcome to the Job Board!</h2>
+
+  {% if user.is_authenticated %}
+    <p>
+      You are logged in as <strong>{{ user.username }}</strong>.
+    </p>
+    <p>
+      Your role is: <strong>{{ user.get_role_display }}</strong>.
+    </p>
+
+    <p>
+      You can now visit your <a href="">profile page</a>.
+    </p>
+
+    {% if user.role == 'RECRUITER' %}
+      <p>
+        As a recruiter, you can now <a href="#">post a new job</a>.
+      </p>
+    {% else %}
+      <p>
+        As a job seeker, you can now <a href="#">search for jobs</a>.
+      </p>
+    {% endif %}
+
+    <hr /> <!-- A separator for visual clarity -->
+
+    <!-- === Add Friend Search Section - START === -->
+    <div class="friend-search-section">
+      <h3>Find and Connect with Other Users</h3>
+      <p>Search for other users on the platform to add them as friends.</p>
+
+      <form method="get" action="{% url 'social:user_search' %}">
+        <!-- No CSRF token is needed for a GET form -->
+        <input type="text" name="q" placeholder="Enter a username..." required />
+        <button type="submit">Search for Friends</button>
+      </form>
+    </div>
+    <!-- === Add Friend Search Section - END === -->
+  {% else %}
+    <p>This is a platform for connecting talented professionals with great companies.</p>
+    <p>
+      Please <a href="{% url 'accounts:login' %}">log in</a> or <a href="{% url 'accounts:signup' %}">sign up</a> to continue.
+    </p>
+  {% endif %}
+{% endblock %}

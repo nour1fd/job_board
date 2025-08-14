@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      {% block title %}
+        Social App
+      {% endblock %}
+    </title>
+
+    <!-- Optional: Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+
+    <!-- Minimal CSS for professional look -->
+    <style>
+      :root {
+        --primary-color: #2563eb;
+        --secondary-color: #f3f4f6;
+        --text-color: #111827;
+      }
+      body {
+        font-family: 'Inter', sans-serif;
+        background-color: var(--secondary-color);
+        color: var(--text-color);
+        margin: 0;
+      }
+      header {
+        background: var(--primary-color);
+        padding: 1rem 2rem;
+        color: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      nav a {
+        color: white;
+        text-decoration: none;
+        margin-left: 1rem;
+        font-weight: 500;
+      }
+      nav a:hover {
+        text-decoration: underline;
+      }
+      .container {
+        max-width: 900px;
+        margin: 2rem auto;
+        padding: 1rem;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      }
+      footer {
+        text-align: center;
+        padding: 1rem;
+        font-size: 0.9rem;
+        color: #6b7280;
+        border-top: 1px solid #e5e7eb;
+        margin-top: 3rem;
+      }
+    </style>
+
+    {% block extra_head %}
+
+    {% endblock %}
+  </head>
+  <body>
+    <header>
+      <a href="{% url 'core:home' %}"><h1>Social App</h1></a>
+      <nav>
+        {% if user.is_authenticated %}
+          <a href="{% url 'accounts:profile' user.username %}">My Profile</a>
+          <form action="{% url 'accounts:logout' %}" method="post" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" style="background:none;border:none;color:white;cursor:pointer;">Logout</button>
+          </form>
+        {% else %}
+          <a href="{% url 'accounts:login' %}">Login</a>
+          <a href="{% url 'accounts:signup' %}">Sign Up</a>
+        {% endif %}
+        <a href="{% url 'core:notifications_list' %}">
+          <i class="fa-solid fa-bell"></i> Notifications{% if unread_notifications_count > 0 %}
+            <span style="background-color: red; color: white; border-radius: 50%; padding: 2px 6px; font-size: 0.8em; margin-left: 5px;">{{ unread_notifications_count }}</span>
+          {% endif %}
+        </a>
+      </nav>
+    </header>
+
+    <main class="container">
+      {% block content %}
+
+      {% endblock %}
+    </main>
+
+    <footer>&copy; {{ year|default:'2025' }} Social App. All rights reserved.</footer>
+  </body>
+</html>

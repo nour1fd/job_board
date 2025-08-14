@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Sign Up - Job Board{% endblock %}
+
+{% block content %}
+  <h2>Create Your Account</h2>
+  <p>Join our community as a Job Seeker or a Recruiter.</p>
+  
+  <form method="post">
+    {% csrf_token %}
+    
+    <!-- Renders the form fields (username, email, passwords, and role).
+         The .errorlist class from main.css will automatically style any validation errors. -->
+    {{ form.as_p }}
+    
+    <button type="submit">Sign Up</button>
+  </form>
+
+  <p style="margin-top: 20px; text-align: center;">
+    Already have an account? <a href="{% url 'accounts:login' %}">Log In here</a>.
+  </p>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% comment %} {% block title %}Edit Profile{% endblock %}
+
+{% block content %}
+  <h2>Edit Your Profile</h2>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save Changes</button>
+  </form>
+{% endblock %} {% endcomment %}
+<!-- accounts/templates/users/edit_profile.html -->
+
+{% block title %}Edit Your Profile{% endblock %}
+
+{% block content %}
+  <div class="form-container" style="max-width: 600px; margin: auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
+    <h2>Edit Your Profile</h2>
+    <p>Change your information below and click "Save Changes".</p>
+
+    <!-- Add enctype for file uploads -->
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <!-- Render form fields with better structure -->
+        <div class="form-group">
+            <label for="{{ form.first_name.id_for_label }}">First Name:</label>
+            {{ form.first_name }}
+        </div>
+        <div class="form-group">
+            <label for="{{ form.last_name.id_for_label }}">Last Name:</label>
+            {{ form.last_name }}
+        </div>
+        <div class="form-group">
+            <label for="{{ form.email.id_for_label }}">Email:</label>
+            {{ form.email }}
+        </div>
+        <div class="form-group">
+            <label for="{{ form.bio.id_for_label }}">Bio:</label>
+            {{ form.bio }}
+            {% if form.bio.errors %}<div class="errors">{{ form.bio.errors }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+            <label for="{{ form.profile_picture.id_for_label }}">Profile Picture:</label>
+            {% if request.user.profile_picture %}
+                <p>Current: <a href="{{ request.user.profile_picture.url }}">{{ request.user.profile_picture.name }}</a></p>
+            {% endif %}
+            {{ form.profile_picture }}
+            {% if form.profile_picture.errors %}<div class="errors">{{ form.profile_picture.errors }}</div>{% endif %}
+        </div>
+        
+        <button type="submit" style="margin-top: 20px;">Save Changes</button>
+        <a href="{% url 'accounts:profile' request.user.username %}" style="margin-left: 10px;">Cancel</a>
+    </form>
+  </div>
+
+  <style>
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+    .form-group input, .form-group textarea { width: 100%; padding: 8px; box-sizing: border-box; }
+    .errors { color: red; font-size: 0.9em; }
+  </style>
+{% endblock %}

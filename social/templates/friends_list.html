@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <h2>My Friends</h2>
+    {% if friends %}
+        <ul>
+            {% for friend in friends %}
+                <li>
+                    {{ friend.username }}
+                    <form style="display:inline;" method="post" action="{% url 'social:unfriend' friend.id %}">
+                        {% csrf_token %}
+                        <button type="submit">Unfriend</button>
+                    </form>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>You have no friends yet. Use the search to find some!</p>
+    {% endif %}
+{% endblock %}
